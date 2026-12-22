@@ -23,11 +23,11 @@ export default function App() {
                     <Route path="/library" element={<ProtectedRoute><LibraryPage /></ProtectedRoute>} />
                     <Route path="/investigate/:incidentId/:attemptId" element={<ProtectedRoute><InvestigationPage /></ProtectedRoute>} />
                     <Route path="/scorecard/:attemptId" element={<ProtectedRoute><ScorecardPage /></ProtectedRoute>} />
-                    <Route path="*" element={<Navigate to="/library" replace />} />
                     <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
                     <Route path="/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
                     <Route path="/leaderboard" element={<ProtectedRoute><LeaderboardPage /></ProtectedRoute>} />
                     <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
+                    <Route path="*" element={<Navigate to="/library" replace />} />
                 </Routes>
             </BrowserRouter>
         </AuthProvider>
