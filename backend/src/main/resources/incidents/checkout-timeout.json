@@ -1,0 +1,52 @@
+{
+  "slug": "checkout-timeout",
+  "title": "Checkout times out",
+  "alert": "2:10 a.m. Checkout API is timing out.",
+  "topic": "database",
+  "difficulty": "MEDIUM",
+  "published": true,
+  "explanation": "Connections are held only during short database work. Save the order as pending, call payment, then record the result in a second transaction.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "HikariPool-1 - Connection is not available, request timed out after 30000ms",
+      "key": true,
+      "fact": "What is the request waiting for?"
+    },
+    {
+      "type": "METRICS",
+      "content": "All 10 connections busy, 45 threads waiting. Payment provider takes 6 s",
+      "key": true,
+      "fact": "How long might each connection be held? What else is slow?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "maximum-pool-size: 10, connection-timeout: 30000",
+      "key": false,
+      "fact": "Is the pool size the problem, or how it is used?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "A refactor made the whole checkout method, including payment, @Transactional",
+      "key": true,
+      "fact": "What does a transaction keep hold of while this runs?"
+    }
+  ],
+  "hints": [
+    { "level": 1, "cost": 5, "text": "Ask what every waiting request needs." },
+    { "level": 2, "cost": 10, "text": "Work out why connections are not coming back quickly." },
+    { "level": 3, "cost": 15, "text": "Look at what happens between the start and end of the checkout transaction." }
+  ],
+  "causes": [
+    { "text": "Sale traffic has outgrown a pool of ten connections", "correct": false },
+    { "text": "A missing index makes each order insert hold a connection", "correct": false },
+    { "text": "A slow payment call inside a transaction holds connections", "correct": true },
+    { "text": "A code path opens connections and never returns them", "correct": false }
+  ],
+  "fixes": [
+    { "text": "Raise the pool to 30 and retry checkouts that time out", "correct": false },
+    { "text": "Move payment outside the transaction and set a call timeout", "correct": true },
+    { "text": "Add an index for the order queries and raise the timeout", "correct": false },
+    { "text": "Close leaked connections and turn on leak detection", "correct": false }
+  ]
+}

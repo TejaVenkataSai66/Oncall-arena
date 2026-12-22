@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: oncall-arena
+  config:
+    import: optional:classpath:application-local.yml
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:dev-placeholder-client-id}
+            client-secret: ${GOOGLE_CLIENT_SECRET:dev-placeholder-client-secret}
+            scope: [ email, profile ]
+
+  # Run schema.sql on startup and let Hibernate validate it
+  sql:
+    init:
+      mode: always
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  # HikariCP connection pool defaults
+  datasource:
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  # JSP view resolver for the admin /status page in the WAR
+  mvc:
+    view:
+      prefix: /WEB-INF/jsp/
+      suffix: .jsp
+
+  # Disable Spring AI embedding auto-config (not used in v1)
+  ai:
+    model:
+      embedding: none
+
+server:
+  port: ${PORT:8080}
+
+# Custom app properties (used by scoring & timer)
+app:
+  attempt:
+    time-limit-minutes: 20
+  scoring:
+    root-cause-points: 40
+    fix-points: 30
+    key-clue-points: 7,7,6
+    time-bonus-points: 10
+    hint-costs: 5,10,15
+  cors:
+    allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}
+  jwt:
+    secret: ${JWT_SECRET:tX0OEQwVckXFzm7HvYaH7fXeG3nSq/KLWUItv5mlnfA=}
+    expiration-ms: 86400000

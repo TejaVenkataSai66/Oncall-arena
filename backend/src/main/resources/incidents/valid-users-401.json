@@ -1,0 +1,52 @@
+{
+  "slug": "valid-users-401",
+  "title": "Valid users get 401",
+  "alert": "9:05 a.m. Users who just signed in are told they are not authorised.",
+  "topic": "security",
+  "difficulty": "EASY",
+  "published": true,
+  "explanation": "NTP removes the large time gap. A small skew covers tiny differences while old tokens still expire.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "JWT rejected: token used before its not-before time",
+      "key": true,
+      "fact": "What does the server think is wrong with this token's time?"
+    },
+    {
+      "type": "METRICS",
+      "content": "All 401 errors come from server 2. Server 1 accepts the same tokens",
+      "key": true,
+      "fact": "What is different about the server that fails?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Allowed clock skew: 0 s. Time check: server 1 says 09:05:10, server 2 says 09:02:10",
+      "key": true,
+      "fact": "Do the two servers agree on the present moment?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "Server 2 was rebuilt yesterday from a new image",
+      "key": false,
+      "fact": "What might a fresh machine be missing?"
+    }
+  ],
+  "hints": [
+    { "level": 1, "cost": 5, "text": "The users and passwords are fine. Look at when the token is judged." },
+    { "level": 2, "cost": 10, "text": "Compare the failing server with the healthy one." },
+    { "level": 3, "cost": 15, "text": "Check each server's idea of the current time." }
+  ],
+  "causes": [
+    { "text": "The rebuilt server is using an old token signing key", "correct": false },
+    { "text": "Tokens are expiring too soon after users sign in", "correct": false },
+    { "text": "One server's clock is behind and no skew is allowed", "correct": true },
+    { "text": "The load balancer drops the Authorization header", "correct": false }
+  ],
+  "fixes": [
+    { "text": "Copy the current signing key to the rebuilt server", "correct": false },
+    { "text": "Give tokens a longer lifetime and ask users to sign in again", "correct": false },
+    { "text": "Forward the Authorization header through the load balancer", "correct": false },
+    { "text": "Sync clocks with NTP and allow a small skew such as 60 s", "correct": true }
+  ]
+}

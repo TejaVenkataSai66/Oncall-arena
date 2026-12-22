@@ -1,0 +1,52 @@
+{
+  "slug": "orders-page-slow",
+  "title": "Orders page is slow",
+  "alert": "10:15 a.m. My Orders page takes 8 seconds to load.",
+  "topic": "database",
+  "difficulty": "EASY",
+  "published": true,
+  "explanation": "The data arrives in one or very few queries. Eager loading does not guarantee a join and loads items where nobody needs them.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "One page request prints 1 query for orders, then 200 near-identical queries for order items",
+      "key": true,
+      "fact": "How many queries did one request run? What changes between them?"
+    },
+    {
+      "type": "METRICS",
+      "content": "Page time grows with the customer's order count. Database CPU is normal",
+      "key": true,
+      "fact": "Who sees the worst delay? What grows for them?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Connection pool size 10, at most 3 in use. SQL logging is on",
+      "key": false,
+      "fact": "Is anything here close to a limit?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "The order list now shows each order's item names",
+      "key": true,
+      "fact": "What extra data does the page need now?"
+    }
+  ],
+  "hints": [
+    { "level": 1, "cost": 5, "text": "Count the database work done for a single page view." },
+    { "level": 2, "cost": 10, "text": "Compare the number of queries with the number of orders." },
+    { "level": 3, "cost": 15, "text": "Look at how each order's items are loaded inside the loop." }
+  ],
+  "causes": [
+    { "text": "The orders table has no index on the customer column", "correct": false },
+    { "text": "Each order's items are loaded by a separate query", "correct": true },
+    { "text": "Requests wait in line for a free database connection", "correct": false },
+    { "text": "The browser is slow to draw a long list of item names", "correct": false }
+  ],
+  "fixes": [
+    { "text": "Load orders with their items using a fetch join or entity graph", "correct": true },
+    { "text": "Add an index on the orders table's customer column", "correct": false },
+    { "text": "Make the items relationship eager across the whole application", "correct": false },
+    { "text": "Raise the connection pool so item queries can run sooner", "correct": false }
+  ]
+}
