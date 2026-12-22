@@ -1,0 +1,88 @@
+{
+  "slug": "retry-storm",
+  "title": "A short blip becomes a long outage",
+  "alert": "9:25 a.m. Inventory recovered from a 30-second fault, but it is down again.",
+  "topic": "reliability",
+  "difficulty": "EXPERT",
+  "published": true,
+  "explanation": "Load stays close to real demand, retries are spread out and the service gets time to recover. A circuit breaker adds further protection.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "One user request ID appears 27 times in the inventory service logs",
+      "key": true,
+      "fact": "How did one click become so many calls?"
+    },
+    {
+      "type": "METRICS",
+      "content": "User traffic is flat. Calls to inventory are over 20 times normal",
+      "key": true,
+      "fact": "Where is the extra load coming from if not users?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Frontend, gateway and order service each make 3 attempts, with no delay",
+      "key": true,
+      "fact": "What happens when retries are stacked?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "Retries were added for reliability in the gateway and order service",
+      "key": false,
+      "fact": "Who else was already trying again?"
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "cost": 5,
+      "text": "The first fault is over. Ask what keeps the pressure on."
+    },
+    {
+      "level": 2,
+      "cost": 10,
+      "text": "Follow a single request ID."
+    },
+    {
+      "level": 3,
+      "cost": 15,
+      "text": "Multiply the attempts made at each layer."
+    }
+  ],
+  "causes": [
+    {
+      "text": "Users keep refreshing the page after seeing the first error",
+      "correct": false
+    },
+    {
+      "text": "Retries stacked across several layers multiply the load",
+      "correct": true
+    },
+    {
+      "text": "Inventory restarted with an empty cache and is warming up",
+      "correct": false
+    },
+    {
+      "text": "The order service holds connections open from the outage",
+      "correct": false
+    }
+  ],
+  "fixes": [
+    {
+      "text": "Show a maintenance page until users stop refreshing",
+      "correct": false
+    },
+    {
+      "text": "Load the inventory cache before the service takes traffic",
+      "correct": false
+    },
+    {
+      "text": "Restart the order service to drop its old connections",
+      "correct": false
+    },
+    {
+      "text": "Retry in one layer only, with limits, backoff and jitter",
+      "correct": true
+    }
+  ]
+}

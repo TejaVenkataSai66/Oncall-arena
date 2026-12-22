@@ -1,0 +1,88 @@
+{
+  "slug": "paid-orders-missing",
+  "title": "Paid orders are missing",
+  "alert": "10:30 a.m. Customers were charged, but no order appears.",
+  "topic": "transactions",
+  "difficulty": "DIFFICULT",
+  "published": true,
+  "explanation": "The call passes through the proxy, so both writes commit or roll back together. A card charge is outside the database and still needs a refund step.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "Payment record saved and committed. The order insert then fails. No rollback is logged",
+      "key": true,
+      "fact": "Were these two writes treated as one unit?"
+    },
+    {
+      "type": "METRICS",
+      "content": "Payment rows outnumber order rows by 37 since Tuesday",
+      "key": false,
+      "fact": "What should always be equal here?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Transaction debug log shows no transaction for placeOrder, only one per repository save",
+      "key": true,
+      "fact": "When does a transaction actually start in this request?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "checkout() now calls this.placeOrder(). placeOrder() has @Transactional",
+      "key": true,
+      "fact": "How does Spring add behaviour to a method, and who is calling it?"
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "cost": 5,
+      "text": "One half of the work survived when the other half failed."
+    },
+    {
+      "level": 2,
+      "cost": 10,
+      "text": "Check whether a transaction covered both writes."
+    },
+    {
+      "level": 3,
+      "cost": 15,
+      "text": "Think about Spring proxies and calls within the same class."
+    }
+  ],
+  "causes": [
+    {
+      "text": "The order failure is a checked exception, so nothing rolls back",
+      "correct": false
+    },
+    {
+      "text": "The payment save uses REQUIRES_NEW and commits separately",
+      "correct": false
+    },
+    {
+      "text": "A call within the same class skips the transaction proxy",
+      "correct": true
+    },
+    {
+      "text": "Auto-commit is switched on for the database connections",
+      "correct": false
+    }
+  ],
+  "fixes": [
+    {
+      "text": "Add rollbackFor = Exception.class to the placeOrder method",
+      "correct": false
+    },
+    {
+      "text": "Call placeOrder() through another Spring bean",
+      "correct": true
+    },
+    {
+      "text": "Change the payment save to use the REQUIRED propagation",
+      "correct": false
+    },
+    {
+      "text": "Turn off auto-commit in the connection pool settings",
+      "correct": false
+    }
+  ]
+}

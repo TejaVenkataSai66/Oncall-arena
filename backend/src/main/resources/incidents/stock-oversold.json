@@ -1,0 +1,88 @@
+{
+  "slug": "stock-oversold",
+  "title": "More items sold than in stock",
+  "alert": "12:05 p.m. A product with 100 units has 118 orders.",
+  "topic": "concurrency",
+  "difficulty": "DIFFICULT",
+  "published": true,
+  "explanation": "Every instance shares the database, so only a valid update succeeds. A rejected buyer is retried or told the item is sold out.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "Two requests on different instances both read stock = 1 and both wrote stock = 0",
+      "key": true,
+      "fact": "What did the second request know about the first?"
+    },
+    {
+      "type": "METRICS",
+      "content": "Oversales happen only in bursts of orders for the same product",
+      "key": false,
+      "fact": "What is special about the moments it goes wrong?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Two app instances. The Product entity has no version column",
+      "key": true,
+      "fact": "What stops one update from silently replacing another?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "A second instance was added. The stock method relies on Java's synchronized",
+      "key": true,
+      "fact": "How far does a Java lock reach?"
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "cost": 5,
+      "text": "Follow two buyers of the last item."
+    },
+    {
+      "level": 2,
+      "cost": 10,
+      "text": "Look at the gap between reading stock and saving it."
+    },
+    {
+      "level": 3,
+      "cost": 15,
+      "text": "Ask what protects that gap when there is more than one server."
+    }
+  ],
+  "causes": [
+    {
+      "text": "Each instance serves stock numbers from its own stale cache",
+      "correct": false
+    },
+    {
+      "text": "The lock works inside one instance, so updates overwrite",
+      "correct": true
+    },
+    {
+      "text": "Failed orders do not return their units to the stock count",
+      "correct": false
+    },
+    {
+      "text": "The load balancer sends each order to both app instances",
+      "correct": false
+    }
+  ],
+  "fixes": [
+    {
+      "text": "Clear both instances' stock caches after every order",
+      "correct": false
+    },
+    {
+      "text": "Return units to stock in the order's failure handling",
+      "correct": false
+    },
+    {
+      "text": "Set the load balancer to stop repeating order requests",
+      "correct": false
+    },
+    {
+      "text": "Guard the update in the database with a version or stock check",
+      "correct": true
+    }
+  ]
+}

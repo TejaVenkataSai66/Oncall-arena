@@ -1,0 +1,88 @@
+{
+  "slug": "product-search-slow",
+  "title": "Product search got slow",
+  "alert": "11:20 a.m. Product search takes 5 seconds.",
+  "topic": "database",
+  "difficulty": "MEDIUM",
+  "published": true,
+  "explanation": "The database jumps to one category, reads rows in date order and stops after 20.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "Slow query on products, filtered by category_id, ordered by created_at. Rows examined: 2,000,000. Rows sent: 20",
+      "key": true,
+      "fact": "Compare the rows read with the rows returned."
+    },
+    {
+      "type": "METRICS",
+      "content": "Database CPU 90%. Application memory and connection pool are normal",
+      "key": false,
+      "fact": "Which part of the system is doing the heavy work?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Table indexes: primary key only. EXPLAIN shows type ALL, key NULL",
+      "key": true,
+      "fact": "How is the database finding the matching rows?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "A supplier import grew products from 50,000 to 2,000,000 rows",
+      "key": true,
+      "fact": "What changed: the code or the data?"
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "cost": 5,
+      "text": "Find the one query that takes the time."
+    },
+    {
+      "level": 2,
+      "cost": 10,
+      "text": "See how many rows it reads to return one page."
+    },
+    {
+      "level": 3,
+      "cost": 15,
+      "text": "Check whether an index supports both the filter and the sort."
+    }
+  ],
+  "causes": [
+    {
+      "text": "No index supports the category filter and date sort",
+      "correct": true
+    },
+    {
+      "text": "The supplier import is still running and locking the table",
+      "correct": false
+    },
+    {
+      "text": "Each product's category is loaded with a separate query",
+      "correct": false
+    },
+    {
+      "text": "The database server has too little CPU for this catalogue",
+      "correct": false
+    }
+  ],
+  "fixes": [
+    {
+      "text": "Run the supplier import at night in smaller batches",
+      "correct": false
+    },
+    {
+      "text": "Fetch products and categories together with a join",
+      "correct": false
+    },
+    {
+      "text": "Move the database to a server with twice the CPU",
+      "correct": false
+    },
+    {
+      "text": "Add a composite index on (category_id, created_at)",
+      "correct": true
+    }
+  ]
+}

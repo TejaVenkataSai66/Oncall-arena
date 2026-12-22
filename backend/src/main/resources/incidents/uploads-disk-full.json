@@ -1,0 +1,88 @@
+{
+  "slug": "uploads-disk-full",
+  "title": "Uploads fail: disk full",
+  "alert": "6:40 a.m. Customers cannot upload profile photos.",
+  "topic": "operations",
+  "difficulty": "EASY",
+  "published": true,
+  "explanation": "It frees space now, slows log growth and puts a limit on it.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "java.io.IOException: No space left on device",
+      "key": true,
+      "fact": "What resource has run out?"
+    },
+    {
+      "type": "METRICS",
+      "content": "Disk use rose from 40% to 100% in two days. app.log is 38 GB",
+      "key": true,
+      "fact": "What is taking the space, and since when?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Root log level: DEBUG. No log rotation or size limit",
+      "key": true,
+      "fact": "How much gets written, and does anything remove it?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "A release two days ago added larger profile photo support",
+      "key": false,
+      "fact": "Does the timing alone prove where the space went?"
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "cost": 5,
+      "text": "Read the error literally."
+    },
+    {
+      "level": 2,
+      "cost": 10,
+      "text": "Find the biggest file on the server."
+    },
+    {
+      "level": 3,
+      "cost": 15,
+      "text": "Check what controls how much the app logs and for how long."
+    }
+  ],
+  "causes": [
+    {
+      "text": "Larger customer photos have filled the upload folder",
+      "correct": false
+    },
+    {
+      "text": "Temporary upload files are never deleted after saving",
+      "correct": false
+    },
+    {
+      "text": "DEBUG logging with no rotation has filled the disk",
+      "correct": true
+    },
+    {
+      "text": "The application user lost permission to write files",
+      "correct": false
+    }
+  ],
+  "fixes": [
+    {
+      "text": "Lower the photo size limit and compress stored photos",
+      "correct": false
+    },
+    {
+      "text": "Delete temporary upload files after every saved photo",
+      "correct": false
+    },
+    {
+      "text": "Restore write permission on the upload folder and restart",
+      "correct": false
+    },
+    {
+      "text": "Return to INFO, clear old logs safely and rotate by size",
+      "correct": true
+    }
+  ]
+}

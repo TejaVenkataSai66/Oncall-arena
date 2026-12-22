@@ -1,0 +1,88 @@
+{
+  "slug": "api-threads-stuck",
+  "title": "The whole API stops responding",
+  "alert": "5:50 p.m. Every endpoint is timing out, even the product list.",
+  "topic": "reliability",
+  "difficulty": "DIFFICULT",
+  "published": true,
+  "explanation": "Threads are released quickly and a failing partner is skipped for a while. One weak feature no longer stops the whole API.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "Thread dump: 200 request threads waiting inside ShippingClient on a socket read",
+      "key": true,
+      "fact": "What are most threads doing right now?"
+    },
+    {
+      "type": "METRICS",
+      "content": "Tomcat busy threads 200 of 200. CPU 8%. Database connections mostly idle",
+      "key": true,
+      "fact": "If CPU and database are quiet, what is used up?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "server.tomcat.threads.max: 200. Shipping client sets no read timeout",
+      "key": true,
+      "fact": "How long is a thread prepared to wait?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "The cart page now asks the shipping partner for a live delivery estimate",
+      "key": false,
+      "fact": "What new outside dependency is in a user request?"
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "cost": 5,
+      "text": "The server is not busy calculating, yet it cannot take work."
+    },
+    {
+      "level": 2,
+      "cost": 10,
+      "text": "Find where request threads are stuck."
+    },
+    {
+      "level": 3,
+      "cost": 15,
+      "text": "Check what limits the wait on the outside call."
+    }
+  ],
+  "causes": [
+    {
+      "text": "The thread limit is too low for the evening's normal traffic",
+      "correct": false
+    },
+    {
+      "text": "Slow database queries are holding all the request threads",
+      "correct": false
+    },
+    {
+      "text": "Waits on the shipping partner have used up request threads",
+      "correct": true
+    },
+    {
+      "text": "The new cart page is sending requests in an endless loop",
+      "correct": false
+    }
+  ],
+  "fixes": [
+    {
+      "text": "Raise the Tomcat thread limit from 200 to 1,000",
+      "correct": false
+    },
+    {
+      "text": "Add call timeouts, a fallback estimate and a circuit breaker",
+      "correct": true
+    },
+    {
+      "text": "Add indexes and a larger pool for the slow cart queries",
+      "correct": false
+    },
+    {
+      "text": "Limit how often each browser may request the cart page",
+      "correct": false
+    }
+  ]
+}

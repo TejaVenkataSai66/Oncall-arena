@@ -1,0 +1,88 @@
+{
+  "slug": "cache-stampede",
+  "title": "Database spikes every 10 minutes",
+  "alert": "7:10 p.m. The home page freezes briefly, again and again.",
+  "topic": "caching",
+  "difficulty": "EXPERT",
+  "published": true,
+  "explanation": "With sync = true, one request per instance runs the query. Refreshing before expiry can also avoid the short wait.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "At 7:10:00, 300 requests log cache miss: topProducts and all run the same report query",
+      "key": true,
+      "fact": "How many requests did the same work at once?"
+    },
+    {
+      "type": "METRICS",
+      "content": "Database CPU jumps to 100% for 20 s, exactly every 10 minutes",
+      "key": true,
+      "fact": "What in this system runs on a 10-minute rhythm?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Cache expiry 10 minutes. @Cacheable without sync",
+      "key": true,
+      "fact": "What happens to requests that arrive while the value is rebuilt?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "The home page gained a top products panel backed by a 5-second query",
+      "key": false,
+      "fact": "Which new work is expensive to repeat?"
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "cost": 5,
+      "text": "The timing is too regular to be chance."
+    },
+    {
+      "level": 2,
+      "cost": 10,
+      "text": "Look at what happens the moment a cached value expires."
+    },
+    {
+      "level": 3,
+      "cost": 15,
+      "text": "Count how many requests rebuild the same entry."
+    }
+  ],
+  "causes": [
+    {
+      "text": "A scheduled report job runs the heavy query every 10 minutes",
+      "correct": false
+    },
+    {
+      "text": "The top products query has no index and slows every visit",
+      "correct": false
+    },
+    {
+      "text": "Many requests rebuild the same expired cache entry at once",
+      "correct": true
+    },
+    {
+      "text": "The cache fills memory and causes long collection pauses",
+      "correct": false
+    }
+  ],
+  "fixes": [
+    {
+      "text": "Move the scheduled report job to a quieter time of night",
+      "correct": false
+    },
+    {
+      "text": "Let one request reload the value while the others wait",
+      "correct": true
+    },
+    {
+      "text": "Add an index and raise the database connection pool size",
+      "correct": false
+    },
+    {
+      "text": "Give the cache more memory and a smaller maximum size",
+      "correct": false
+    }
+  ]
+}

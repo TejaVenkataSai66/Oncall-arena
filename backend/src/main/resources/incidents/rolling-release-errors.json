@@ -1,0 +1,88 @@
+{
+  "slug": "rolling-release-errors",
+  "title": "Errors during a zero-downtime release",
+  "alert": "11:00 p.m. Half of order requests fail while the new version rolls out.",
+  "topic": "deployment",
+  "difficulty": "EXPERT",
+  "published": true,
+  "explanation": "Each running version finds a schema it understands. Add the new column, write both, backfill, switch reads and remove the old column later.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "Old instances: Unknown column 'status' in 'field list'",
+      "key": true,
+      "fact": "Which version is complaining, and what does it expect?"
+    },
+    {
+      "type": "METRICS",
+      "content": "Error rate matches the share of traffic on old instances",
+      "key": true,
+      "fact": "Are all instances failing equally?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Rolling deployment. Database migrations run when the first new instance starts",
+      "key": true,
+      "fact": "Which versions are using the database at the same time?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "The release includes a tidy-up of the orders table and its entity",
+      "key": false,
+      "fact": "Who might still depend on the old table shape?"
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "cost": 5,
+      "text": "Not every server is failing."
+    },
+    {
+      "level": 2,
+      "cost": 10,
+      "text": "During a rollout, two versions share one database."
+    },
+    {
+      "level": 3,
+      "cost": 15,
+      "text": "Check whether the old code can work with the new table."
+    }
+  ],
+  "causes": [
+    {
+      "text": "The new version's migration failed and left out a column",
+      "correct": false
+    },
+    {
+      "text": "The load balancer sends traffic to instances not yet ready",
+      "correct": false
+    },
+    {
+      "text": "A schema change broke the old version still running",
+      "correct": true
+    },
+    {
+      "text": "Old instances cache query plans from before the release",
+      "correct": false
+    }
+  ],
+  "fixes": [
+    {
+      "text": "Run the migration again and restart the new instances",
+      "correct": false
+    },
+    {
+      "text": "Restore compatibility, then change the schema in stages",
+      "correct": true
+    },
+    {
+      "text": "Add readiness checks before instances receive traffic",
+      "correct": false
+    },
+    {
+      "text": "Restart the old instances so they reload the table details",
+      "correct": false
+    }
+  ]
+}

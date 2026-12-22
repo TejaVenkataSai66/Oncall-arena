@@ -1,0 +1,88 @@
+{
+  "slug": "order-deadlocks",
+  "title": "Orders fail with deadlocks",
+  "alert": "8:00 p.m. During a sale, about 3% of orders fail.",
+  "topic": "concurrency",
+  "difficulty": "DIFFICULT",
+  "published": true,
+  "explanation": "With one shared lock order these updates cannot form a waiting circle. A retry in a new transaction covers other rare deadlocks.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "Deadlock found when trying to get lock. One transaction updated product 7 then 9, another 9 then 7",
+      "key": true,
+      "fact": "What is each transaction holding, and what does it want next?"
+    },
+    {
+      "type": "METRICS",
+      "content": "Failures appear only when many carts share popular products",
+      "key": true,
+      "fact": "Why would this need two buyers at once?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Isolation REPEATABLE READ. Lock wait timeout 50 s",
+      "key": false,
+      "fact": "Would waiting longer help two transactions that block each other?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "Stock is now updated item by item in the order the user added items",
+      "key": true,
+      "fact": "Do all carts touch products in the same order?"
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "cost": 5,
+      "text": "The failures involve two requests, not one."
+    },
+    {
+      "level": 2,
+      "cost": 10,
+      "text": "Draw which rows each transaction locks, in order."
+    },
+    {
+      "level": 3,
+      "cost": 15,
+      "text": "Compare the lock order of two carts holding the same products."
+    }
+  ],
+  "causes": [
+    {
+      "text": "Transactions lock the same product rows in different orders",
+      "correct": true
+    },
+    {
+      "text": "Popular product rows stay locked past the wait timeout",
+      "correct": false
+    },
+    {
+      "text": "The isolation level makes every stock read lock the table",
+      "correct": false
+    },
+    {
+      "text": "Sale traffic leaves transactions waiting for connections",
+      "correct": false
+    }
+  ],
+  "fixes": [
+    {
+      "text": "Raise the lock wait timeout so transactions can finish",
+      "correct": false
+    },
+    {
+      "text": "Lower the isolation level to READ UNCOMMITTED for orders",
+      "correct": false
+    },
+    {
+      "text": "Raise the connection pool size for the length of the sale",
+      "correct": false
+    },
+    {
+      "text": "Update rows in product ID order and retry deadlock victims",
+      "correct": true
+    }
+  ]
+}

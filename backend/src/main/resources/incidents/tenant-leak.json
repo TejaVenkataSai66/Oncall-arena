@@ -1,0 +1,88 @@
+{
+  "slug": "tenant-leak",
+  "title": "A user sees another company's invoices",
+  "alert": "3:40 p.m. A customer reports seeing another company's invoices.",
+  "topic": "security",
+  "difficulty": "EXPERT",
+  "published": true,
+  "explanation": "No value survives the request, even after an error. The company now comes from the verified login, and a missing one is rejected.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "Thread exec-14 served Company A, then a request with no tenant header also ran as Company A",
+      "key": true,
+      "fact": "Where did the second request get its company from?"
+    },
+    {
+      "type": "METRICS",
+      "content": "Wrong results are rare and only on the shared invoice preview, which needs login",
+      "key": false,
+      "fact": "What makes this path different, and why only sometimes?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Tomcat reuses request threads. The preview route does not require a tenant header",
+      "key": true,
+      "fact": "What can stay on a thread after a request ends?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "A new filter stores the tenant in a ThreadLocal when the header is present",
+      "key": true,
+      "fact": "When is that stored value removed?"
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "cost": 5,
+      "text": "The data was correct for someone, just not for this person."
+    },
+    {
+      "level": 2,
+      "cost": 10,
+      "text": "Compare the thread names across two requests."
+    },
+    {
+      "level": 3,
+      "cost": 15,
+      "text": "Check what the filter does after the request finishes."
+    }
+  ],
+  "causes": [
+    {
+      "text": "The preview response is cached without the company in its key",
+      "correct": false
+    },
+    {
+      "text": "The invoice query forgets to filter rows by the company",
+      "correct": false
+    },
+    {
+      "text": "A shared service field holds the latest caller's company",
+      "correct": false
+    },
+    {
+      "text": "A company value stays on a reused thread for the next request",
+      "correct": true
+    }
+  ],
+  "fixes": [
+    {
+      "text": "Add the company to the cache key used by the preview",
+      "correct": false
+    },
+    {
+      "text": "Clear the ThreadLocal in finally and take tenant from login",
+      "correct": true
+    },
+    {
+      "text": "Add the company condition to every invoice query",
+      "correct": false
+    },
+    {
+      "text": "Move the company value from the field to a method argument",
+      "correct": false
+    }
+  ]
+}

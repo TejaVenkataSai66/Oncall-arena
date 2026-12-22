@@ -1,0 +1,88 @@
+{
+  "slug": "double-charge",
+  "title": "Customers charged twice",
+  "alert": "1:45 p.m. Support reports double charges for single orders.",
+  "topic": "payments",
+  "difficulty": "MEDIUM",
+  "published": true,
+  "explanation": "A provider that supports idempotency keys returns the first result instead of charging again. Existing double charges still need refunds.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "Order 5512: payment timed out, retrying. The provider shows two successful charges",
+      "key": true,
+      "fact": "Does a timeout tell us the first attempt failed?"
+    },
+    {
+      "type": "METRICS",
+      "content": "Provider response time rose from 1 s to 4 s. Duplicates rose at the same time",
+      "key": false,
+      "fact": "What started happening when the provider slowed down?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Read timeout 3 s, max attempts 3. Request headers: Authorization, Content-Type",
+      "key": true,
+      "fact": "How would the provider know two requests are the same payment?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "Automatic retry was added to the payment client",
+      "key": true,
+      "fact": "What is now repeated that was not before?"
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "cost": 5,
+      "text": "Follow one order from start to finish."
+    },
+    {
+      "level": 2,
+      "cost": 10,
+      "text": "Think about what happens when the answer is late but the work succeeds."
+    },
+    {
+      "level": 3,
+      "cost": 15,
+      "text": "Check how a repeated request is identified."
+    }
+  ],
+  "causes": [
+    {
+      "text": "Customers press Pay again while the page is still loading",
+      "correct": false
+    },
+    {
+      "text": "Timed-out payments are retried without an idempotency key",
+      "correct": true
+    },
+    {
+      "text": "A rolled-back order is submitted again by a background job",
+      "correct": false
+    },
+    {
+      "text": "The provider's slowdown makes it process requests twice",
+      "correct": false
+    }
+  ],
+  "fixes": [
+    {
+      "text": "Disable the Pay button until the payment page answers",
+      "correct": false
+    },
+    {
+      "text": "Mark orders so the background job cannot resubmit them",
+      "correct": false
+    },
+    {
+      "text": "Send one idempotency key per payment and reuse it on retries",
+      "correct": true
+    },
+    {
+      "text": "Ask the provider to remove duplicates in a nightly report",
+      "correct": false
+    }
+  ]
+}

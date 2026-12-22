@@ -1,0 +1,88 @@
+{
+  "slug": "api-out-of-memory",
+  "title": "API crashes with out of memory",
+  "alert": "3:00 p.m. The API restarted for the third time today.",
+  "topic": "memory",
+  "difficulty": "MEDIUM",
+  "published": true,
+  "explanation": "Old entries are removed, so memory stays within a limit and can be reclaimed.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "OutOfMemoryError: Java heap space. Heap dump: one HashMap holds 70% of memory",
+      "key": true,
+      "fact": "What is holding the memory?"
+    },
+    {
+      "type": "METRICS",
+      "content": "Heap after garbage collection keeps rising and drops only on restart",
+      "key": true,
+      "fact": "What does it mean if cleanup frees less each time?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Max heap 512 MB",
+      "key": false,
+      "fact": "Would more memory stop the rise or delay the crash?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "A static Map now stores each search result by its query text",
+      "key": true,
+      "fact": "When does an entry ever leave this map?"
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "cost": 5,
+      "text": "Look at the shape of the memory graph over time."
+    },
+    {
+      "level": 2,
+      "cost": 10,
+      "text": "Find which object keeps growing."
+    },
+    {
+      "level": 3,
+      "cost": 15,
+      "text": "Check whether that object has a size limit or expiry."
+    }
+  ],
+  "causes": [
+    {
+      "text": "The heap is too small for today's normal search traffic",
+      "correct": false
+    },
+    {
+      "text": "Very large search results are loaded without pagination",
+      "correct": false
+    },
+    {
+      "text": "A static cache with no limit keeps gaining entries",
+      "correct": true
+    },
+    {
+      "text": "Database sessions are left open and keep objects alive",
+      "correct": false
+    }
+  ],
+  "fixes": [
+    {
+      "text": "Double the heap and restart the API during quiet hours",
+      "correct": false
+    },
+    {
+      "text": "Use a cache with a maximum size and expiry, such as Caffeine",
+      "correct": true
+    },
+    {
+      "text": "Paginate search results and lower the maximum page size",
+      "correct": false
+    },
+    {
+      "text": "Close database sessions properly after every search",
+      "correct": false
+    }
+  ]
+}

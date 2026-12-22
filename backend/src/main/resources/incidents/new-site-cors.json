@@ -1,0 +1,88 @@
+{
+  "slug": "new-site-cors",
+  "title": "New website cannot reach the API",
+  "alert": "4:30 p.m. The new site loads, but every list is empty.",
+  "topic": "web",
+  "difficulty": "EASY",
+  "published": true,
+  "explanation": "The API now tells the browser the new site is trusted. Allowing every origin would let unwanted sites call it.",
+  "clues": [
+    {
+      "type": "LOGS",
+      "content": "Browser console: blocked by CORS policy, no Access-Control-Allow-Origin header",
+      "key": true,
+      "fact": "Who is blocking the request, the browser or the server code?"
+    },
+    {
+      "type": "METRICS",
+      "content": "API health is green. Preflight (OPTIONS) requests return 403",
+      "key": true,
+      "fact": "What happens before the real request is sent?"
+    },
+    {
+      "type": "CONFIG",
+      "content": "Allowed origin: https://old-shop.example.com",
+      "key": true,
+      "fact": "Which website addresses does this API trust?"
+    },
+    {
+      "type": "RECENT_CHANGE",
+      "content": "The frontend moved to https://shop.example.com this afternoon",
+      "key": false,
+      "fact": "What about the frontend is different today?"
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "cost": 5,
+      "text": "The API is up. Ask why the browser refuses to use it."
+    },
+    {
+      "level": 2,
+      "cost": 10,
+      "text": "Look at the preflight request and its result."
+    },
+    {
+      "level": 3,
+      "cost": 15,
+      "text": "Compare the site's current address with what the API allows."
+    }
+  ],
+  "causes": [
+    {
+      "text": "The new site's address is not in the allowed origins",
+      "correct": true
+    },
+    {
+      "text": "The new site sends an expired login token with requests",
+      "correct": false
+    },
+    {
+      "text": "The new site calls an old API path that no longer exists",
+      "correct": false
+    },
+    {
+      "text": "The API's security rules require login for every list",
+      "correct": false
+    }
+  ],
+  "fixes": [
+    {
+      "text": "Clear stored tokens so that users sign in again",
+      "correct": false
+    },
+    {
+      "text": "Add the new site's address to the allowed origins",
+      "correct": true
+    },
+    {
+      "text": "Point the new site at the latest API paths",
+      "correct": false
+    },
+    {
+      "text": "Allow every origin, including requests with credentials",
+      "correct": false
+    }
+  ]
+}
