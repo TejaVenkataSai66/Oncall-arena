@@ -5,6 +5,7 @@ import com.oncallarena.dto.AiUsageSummaryDto;
 import com.oncallarena.dto.AiUsageSummaryDto.UsageByType;
 import com.oncallarena.entity.Incident;
 import com.oncallarena.repository.IncidentRepository;
+import com.oncallarena.dto.AdminIncidentDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
