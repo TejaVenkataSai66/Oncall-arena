@@ -33,14 +33,23 @@ export default function LibraryPage() {
         <div className="container">
             <h2>Incident Library</h2>
             {error && <div className="error">{error}</div>}
-            <div className="card" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-                <input style={{ flex: 2, margin: 0 }} placeholder="Search incidents..." value={q} onChange={(e) => setQ(e.target.value)} />
-                <select style={{ flex: 1, margin: 0 }} value={topic} onChange={(e) => setTopic(e.target.value)}>
+            <div className="card filter-bar">
+                <input placeholder="Search incidents..." value={q} onChange={(e) => setQ(e.target.value)} />
+                <select value={topic} onChange={(e) => setTopic(e.target.value)}>
                     <option value="">All Topics</option>
                     <option value="database">database</option>
                     <option value="security">security</option>
+                    <option value="web">web</option>
+                    <option value="operations">operations</option>
+                    <option value="payments">payments</option>
+                    <option value="memory">memory</option>
+                    <option value="concurrency">concurrency</option>
+                    <option value="transactions">transactions</option>
+                    <option value="reliability">reliability</option>
+                    <option value="caching">caching</option>
+                    <option value="deployment">deployment</option>
                 </select>
-                <select style={{ flex: 1, margin: 0 }} value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+                <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
                     <option value="">All Levels</option>
                     <option value="EASY">EASY</option>
                     <option value="MEDIUM">MEDIUM</option>

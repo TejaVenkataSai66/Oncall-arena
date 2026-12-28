@@ -1,19 +1,110 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 :root {
     font-family: system-ui, -apple-system, sans-serif;
     background: #0f172a;
     color: #e2e8f0;
 }
-body { margin: 0; }
+
+html, body {
+    margin: 0;
+    overflow-x: hidden;
+}
+
 a { color: #38bdf8; text-decoration: none; }
+
 .container { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
-.navbar { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background: #1e293b; border-bottom: 1px solid #334155; }
-.brand { font-weight: 700; font-size: 1.2rem; color: #f8fafc; }
-.nav-links { display: flex; gap: 1rem; align-items: center; }
-.user-pill { background: #334155; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.85rem; }
-.card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 1.5rem; margin-bottom: 1rem; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
-input, select, textarea { width: 100%; box-sizing: border-box; padding: 0.65rem; margin: 0.4rem 0 0.9rem; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
-button, .btn-google { padding: 0.65rem 1.1rem; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    background: #1e293b;
+    border-bottom: 1px solid #334155;
+}
+
+.brand {
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: #f8fafc;
+    white-space: nowrap;
+}
+
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+}
+
+.user-pill {
+    background: #334155;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.filter-bar {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.filter-bar input {
+    flex: 2 1 220px;
+    margin: 0;
+}
+
+.filter-bar select {
+    flex: 1 1 140px;
+    margin: 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 0.65rem;
+    margin: 0.4rem 0 0.9rem;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #f8fafc;
+}
+
+button, .btn-google {
+    padding: 0.65rem 1.1rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
 .btn-primary { background: #3b82f6; color: white; }
 .btn-secondary { background: #334155; color: #e2e8f0; }
 .btn-google { display: block; text-align: center; background: #f8fafc; color: #0f172a; margin-top: 0.5rem; }
@@ -22,3 +113,49 @@ button, .btn-google { padding: 0.65rem 1.1rem; border: none; border-radius: 6px;
 .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
 .tab-active { background: #3b82f6; color: white; }
 .alert-box { background: #451a03; border: 1px solid #d97706; color: #fef3c7; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+
+@media (max-width: 768px) {
+    .container {
+        margin: 1.25rem auto;
+        padding: 0 0.75rem;
+    }
+
+    .navbar {
+        padding: 0.85rem 1rem;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .nav-links {
+        width: 100%;
+        gap: 0.5rem 0.85rem;
+        font-size: 0.9rem;
+    }
+
+    .nav-links button {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .user-pill {
+        font-size: 0.78rem;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .card {
+        padding: 1rem;
+    }
+
+    .filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-bar input,
+    .filter-bar select {
+        flex: none;
+        width: 100%;
+    }
+}
