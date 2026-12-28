@@ -29,23 +29,25 @@ public class AdminService {
     }
 
     @Transactional(readOnly = true)
-    public List<Incident> listAllIncidents() {
-        return incidentRepository.findAll();
+    public List<AdminIncidentDto> listAllIncidents() {
+        return incidentRepository.findAll().stream()
+                .map(AdminIncidentDto::from)
+                .toList();
     }
 
     @Transactional
-    public Incident createIncident(AdminIncidentRequest req) {
+    public AdminIncidentDto createIncident(AdminIncidentRequest req) {
         Incident incident = new Incident();
         applyFields(incident, req);
-        return incidentRepository.save(incident);
+        return AdminIncidentDto.from(incidentRepository.save(incident));
     }
 
     @Transactional
-    public Incident updateIncident(Long id, AdminIncidentRequest req) {
+    public AdminIncidentDto updateIncident(Long id, AdminIncidentRequest req) {
         Incident incident = incidentRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Incident not found"));
         applyFields(incident, req);
-        return incidentRepository.save(incident);
+        return AdminIncidentDto.from(incidentRepository.save(incident));
     }
 
     @Transactional

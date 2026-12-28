@@ -21,18 +21,18 @@ public class AdminController {
     }
 
     @GetMapping("/incidents")
-    public List<Incident> listIncidents() {
+    public List<AdminIncidentDto> listIncidents() {
         return adminService.listAllIncidents();
     }
 
     @PostMapping("/incidents")
     @ResponseStatus(HttpStatus.CREATED)
-    public Incident createIncident(@Valid @RequestBody AdminIncidentRequest req) {
+    public AdminIncidentDto createIncident(@Valid @RequestBody AdminIncidentRequest req) {
         return adminService.createIncident(req);
     }
 
     @PutMapping("/incidents/{id}")
-    public Incident updateIncident(@PathVariable Long id, @Valid @RequestBody AdminIncidentRequest req) {
+    public AdminIncidentDto updateIncident(@PathVariable Long id, @Valid @RequestBody AdminIncidentRequest req) {
         return adminService.updateIncident(id, req);
     }
 
