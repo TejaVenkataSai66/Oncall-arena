@@ -1,19 +1,20 @@
 package com.oncallarena.controller;
 
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.time.Instant;
+import java.util.Map;
 
-
-@Controller
+@RestController
 public class StatusController {
 
     @GetMapping("/status")
-    public String status(Model model) {
-        model.addAttribute("appName", "OnCall Arena");
-        model.addAttribute("serverTime", Instant.now().toString());
-        model.addAttribute("status", "UP");
-        return "status";
+    public Map<String, String> status() {
+        return Map.of(
+                "appName", "OnCall Arena",
+                "status", "UP",
+                "serverTime", Instant.now().toString()
+        );
     }
 }
