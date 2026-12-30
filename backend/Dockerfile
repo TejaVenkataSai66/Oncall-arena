@@ -18,4 +18,4 @@ COPY --from=build /app/target/*.war app.war
 
 # Render injects PORT automatically (defaults to 8080 locally)
 EXPOSE 8080
-ENTRYPOINT ["sh", "-c", "java -Dspring.profiles.active=prod -Dserver.port=${PORT:-8080} -jar app.war"]
+ENTRYPOINT ["sh", "-c", "java -XX:TieredStopAtLevel=1 -Dspring.profiles.active=prod -Dserver.port=${PORT:-8080} -Dspring.main.lazy-initialization=true -jar app.war"]
