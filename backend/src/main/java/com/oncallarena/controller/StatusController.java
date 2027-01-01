@@ -12,8 +12,6 @@ public class StatusController {
     @GetMapping("/status")
     public Map<String, String> status() {
         return Map.of(
-                "appName", "OnCall Arena",
-                "status", "UP",
                 "serverTime", Instant.now().toString()
         );
     }
